@@ -1,0 +1,800 @@
+CREATE DATABASE airbnb_project;
+USE airbnb_project;
+
+-- create table role --
+CREATE table role (
+role_id  INT primary key auto_increment,
+role_name VARCHAR(50) NOT NULL
+);
+-- insert into role--
+Insert into role (role_name) values ('Guest'),('Host'),('Admin');
+select * from role;
+
+-- create table user --
+CREATE TABLE user (
+  user_id INT PRIMARY KEY AUTO_INCREMENT,
+  role_id INT,
+  email VARCHAR(100) NOT NULL UNIQUE,
+  password VARCHAR(100) NOT NULL,
+  FOREIGN KEY (role_id) REFERENCES role(role_id)
+);
+
+
+-- insert into user --
+INSERT INTO user (role_id, email, password) VALUES
+(1, 'guest1@example.com', 'guestpass'),
+(1, 'guest2@example.com', 'guestpass'),
+(2, 'host1@example.com', 'hostpass'),
+(2, 'host2@example.com', 'hostpass'),
+(3, 'admin1@example.com', 'adminpass'),
+(1, 'guest3@example.com', 'guestpass'),
+(2, 'host3@example.com', 'hostpass'),
+(3, 'admin2@example.com', 'adminpass'),
+(1, 'guest4@example.com', 'guestpass'),
+(2, 'host4@example.com', 'hostpass'),
+(1, 'guest5@example.com', 'guestpass'),
+(1, 'guest6@example.com', 'guestpass'),
+(2, 'host5@example.com', 'hostpass'),
+(2, 'host6@example.com', 'hostpass'),
+(1, 'guest7@example.com', 'guestpass'),
+(2, 'host7@example.com', 'hostpass'),
+(1, 'guest8@example.com', 'guestpass'),
+(3, 'admin3@example.com', 'adminpass'),
+(1, 'guest9@example.com', 'guestpass'),
+(1, 'guest10@example.com', 'guestpass');
+
+-- test query to join user with role --
+SELECT u.user_id, u.email, r.role_name
+FROM user u
+JOIN role r ON u.role_id = r.role_id;
+
+-- create table profile --
+CREATE TABLE profile (
+    profile_id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    phone_number VARCHAR(20),
+    profile_picture VARCHAR(255),
+    FOREIGN KEY (user_id) REFERENCES user(user_id)
+);
+
+-- insert into profile --
+INSERT INTO profile (user_id, first_name, last_name, phone_number, profile_picture) VALUES
+(1, 'Alice', 'Johnson', '1234567890', 'alice.jpg'),
+(2, 'Bob', 'Smith', '0987654321', 'bob.png'),
+(3, 'Carla', 'Mendez', '1122334455', 'carla.png'),
+(4, 'David', 'Lee', '6677889900', 'david.jpg'),
+(5, 'Eva', 'Turner', '5544332211', 'eva.jpeg'),
+(6, 'Felix', 'Brooks', '3241592653', 'felix.jpg'),
+(7, 'Grace', 'Lopez', '9876543210', 'grace.png'),
+(8, 'Henry', 'Patel', '1010101010', 'henry.jpg'),
+(9, 'Isla', 'Chen', '9988776655', 'isla.jpeg'),
+(10, 'Jack', 'Nguyen', '8899001122', 'jack.jpg'),
+(11, 'Karen', 'Garcia', '3213213210', 'karen.png'),
+(12, 'Leo', 'Morris', '1112223333', 'leo.jpeg'),
+(13, 'Mila', 'Khan', '1231231234', 'mila.jpg'),
+(14, 'Nina', 'Alvarez', '5556667777', 'nina.png'),
+(15, 'Oscar', 'Fischer', '9998887776', 'oscar.jpg'),
+(16, 'Paula', 'Meier', '8765432109', 'paula.jpeg'),
+(17, 'Quinn', 'Ibrahim', '2345678901', 'quinn.jpg'),
+(18, 'Rosa', 'Takahashi', '4567891230', 'rosa.png'),
+(19, 'Sam', 'Duarte', '1472583690', 'sam.jpeg'),
+(20, 'Tina', 'Williams', '9638527410', 'tina.jpg');
+
+ -- Test: Get full names and email of users --
+SELECT p.first_name, p.last_name, u.email
+FROM profile p
+JOIN user u ON p.user_id = u.user_id;
+
+-- create table listing --
+CREATE TABLE listing (
+  listing_id INT AUTO_INCREMENT PRIMARY KEY,
+  host_id INT,
+  title VARCHAR(100),
+  description TEXT,
+  price DECIMAL(10,2),
+  FOREIGN KEY (host_id) REFERENCES user(user_id)
+);
+
+
+-- insert into listing --
+INSERT INTO listing (host_id, title, description, price) VALUES
+(3, 'Cozy Apartment in Rome', 'A sunny 1-bedroom apartment in the heart of Rome.', 85.00),
+(4, 'Beachside Bungalow', 'Relaxing bungalow near the beach.', 120.00),
+(7, 'Modern Loft', 'Loft-style apartment with skyline view.', 100.00),
+(10, 'Rustic Cabin', 'Peaceful cabin in the woods.', 90.00),
+(13, 'Luxury Villa', '5-bedroom villa with private pool.', 250.00),
+(14, 'Morito Resort', 'Luxury vacation resort 2 bedroom.', 210.00),
+(16, 'Davis Cabin', '1 bedroom facilitated with air conditioning.', 80.00),
+(3, 'Cantos Motel', '1 night room for 2 people.', 55.00),
+(4, 'Seaside Suite', 'Oceanfront apartment with balcony.', 140.00),
+(7, 'Snowy Chalet', 'Wooden chalet ideal for winter getaways.', 130.00),
+(14, 'Skyline Penthouse', 'Luxury penthouse with panoramic city view.', 300.00),
+(7, 'Garden Cottage', 'Charming garden-side home.', 95.00),
+(16, 'Historic Studio', 'In the heart of the old town.', 70.00),
+(14, 'Hilltop Haven', 'Scenic views and hiking access.', 110.00),
+(3, 'Budget Room', 'Simple and clean room for solo travelers.', 40.00),
+(7, 'Mountain Base', 'Perfect for skiers and hikers.', 125.00),
+(16, 'Jungle Retreat', 'Eco-friendly retreat surrounded by nature.', 150.00),
+(4, 'Art House', 'Creative escape with urban vibes.', 135.00),
+(10, 'City Central Flat', 'Walkable access to downtown.', 95.00),
+(13, 'Sunset Loft', 'Rooftop sunset views.', 115.00);
+
+-- Test: Get listing title, host email, and price
+SELECT l.title, u.email, l.price
+FROM listing l
+JOIN user u ON l.host_id = u.user_id;
+
+-- create table booking --
+CREATE TABLE booking (
+  booking_id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT,
+  listing_id INT,
+  check_in DATE,
+  check_out DATE,
+  status VARCHAR(20),
+  total_cost DECIMAL(10,2),
+  FOREIGN KEY (user_id) REFERENCES user(user_id),
+  FOREIGN KEY (listing_id) REFERENCES listing(listing_id)
+);
+
+-- insert into booking --
+INSERT INTO booking (user_id, listing_id, check_in, check_out, status, total_cost)
+VALUES
+(3, 5, '2023-06-15', '2023-06-20', 'confirmed', 875.50),
+(7, 2, '2023-07-01', '2023-07-05', 'completed', 1200.00),
+(1, 4, '2023-08-12', '2023-08-19', 'confirmed', 2100.25),
+(9, 1, '2023-09-03', '2023-09-10', 'cancelled', 1850.75),
+(4, 3, '2023-10-22', '2023-10-25', 'completed', 730.90),
+(2, 5, '2023-11-11', '2023-11-15', 'confirmed', 950.00),
+(5, 2, '2024-01-05', '2024-01-12', 'pending', 3150.40),
+(10, 4, '2024-02-14', '2024-02-18', 'confirmed', 1425.60),
+(6, 1, '2024-03-20', '2024-03-27', 'completed', 2760.80),
+(8, 3, '2024-04-02', '2024-04-06', 'confirmed', 880.30),
+(3, 2, '2024-05-15', '2024-05-22', 'cancelled', 3250.75),
+(7, 1, '2024-06-08', '2024-06-12', 'confirmed', 1150.00),
+(1, 5, '2024-07-01', '2024-07-07', 'pending', 1895.25),
+(9, 3, '2024-08-19', '2024-08-25', 'confirmed', 1630.50),
+(4, 4, '2024-09-10', '2024-09-15', 'completed', 2050.10),
+(2, 1, '2024-10-03', '2024-10-10', 'confirmed', 2950.45),
+(5, 5, '2024-11-21', '2024-11-24', 'completed', 675.90),
+(10, 2, '2025-01-14', '2025-01-21', 'confirmed', 4300.00),
+(6, 3, '2025-02-05', '2025-02-08', 'pending', 740.20),
+(8, 4, '2025-03-18', '2025-03-25', 'confirmed', 2450.35);
+
+-- Test: Get all bookings with guest email, listing title, and total cost --
+SELECT b.booking_id, u.email AS guest_email, l.title AS listing_title, b.total_cost
+FROM booking b
+JOIN user u ON b.user_id = u.user_id
+JOIN listing l ON b.listing_id = l.listing_id;
+
+-- create payment table --
+CREATE TABLE payment (
+  payment_id INT AUTO_INCREMENT PRIMARY KEY,
+  booking_id INT,
+  amount DECIMAL(10,2),
+  payment_method VARCHAR(50),
+  status VARCHAR(50),
+  FOREIGN KEY (booking_id) REFERENCES booking(booking_id)
+);
+
+-- insert into payment --
+INSERT INTO payment (booking_id, amount, payment_method, status) VALUES
+(1, 875.50, 'Credit Card', 'Completed'),   
+(2, 1200.00, 'PayPal', 'Completed'),      
+(3, 2100.25, 'Debit Card', 'Pending'),    
+(4, 1850.75, 'Bank Transfer', 'Refunded'),
+(5, 730.90, 'Credit Card', 'Completed'),  
+(6, 950.00, 'Cash', 'Completed'),         
+(7, 3150.40, 'Credit Card', 'Pending'),   
+(8, 1425.60, 'Debit Card', 'Completed'),  
+(9, 2760.80, 'Bank Transfer', 'Completed'),
+(10, 880.30, 'PayPal', 'Failed'),        
+(11, 3250.75, 'Credit Card', 'Refunded'), 
+(12, 1150.00, 'Debit Card', 'Completed'), 
+(13, 1895.25, 'Credit Card', 'Pending'), 
+(14, 1630.50, 'PayPal', 'Completed'),     
+(15, 2050.10, 'Bank Transfer', 'Completed'),
+(16, 2950.45, 'Credit Card', 'Completed'),
+(17, 675.90, 'Cash', 'Completed'),        
+(18, 4300.00, 'Credit Card', 'Pending'),  
+(19, 740.20, 'Debit Card', 'Failed'),     
+(20, 2450.35, 'PayPal', 'Completed');     
+
+-- Test: Get payment info along with guest email and total amount
+SELECT p.payment_id, u.email AS guest_email, p.amount, p.payment_method, p.status
+FROM payment p
+JOIN booking b ON p.booking_id = b.booking_id
+JOIN user u ON b.user_id = u.user_id;
+
+-- create review table --
+CREATE TABLE review (
+  review_id INT AUTO_INCREMENT PRIMARY KEY,
+  booking_id INT,
+  rating INT CHECK (rating BETWEEN 1 AND 5),
+  comment TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (booking_id) REFERENCES booking(booking_id)
+);
+
+-- insert into review table --
+INSERT INTO review (booking_id, rating, comment, created_at) VALUES
+(1, 5, 'Absolutely perfect stay! The host went above and beyond.', '2023-06-21 10:30:00'),
+(2, 4, 'Great location and amenities. Minor issue with check-in process.', '2023-07-06 14:22:00'),
+(3, 3, 'Decent place but the photos made it look bigger than reality', '2023-08-20 09:15:00'),
+(5, 5, 'Exceeded all expectations! Will definitely return next season', '2023-10-26 11:45:00'),
+(6, 2, 'Problems with cleanliness and broken appliances. Disappointing', '2023-11-16 16:40:00'),
+(8, 4, 'Lovely views and comfortable beds. Kitchen could use better equipment', '2024-02-19 08:20:00'),
+(9, 5, 'Best Airbnb experience ever! Host responded instantly to every request', '2024-03-28 13:10:00'),
+(10, 1, 'Terrible experience - listing was misrepresented. Demanding refund', '2024-04-07 18:30:00'),
+(12, 4, 'Cozy space with great natural light. Street noise was noticeable', '2024-06-13 10:05:00'),
+(14, 5, 'Perfect getaway spot! The sunset views were worth every penny', '2024-08-26 14:55:00'),
+(15, 3, 'Average experience. Nothing special but no major issues either', '2024-09-16 12:30:00'),
+(16, 4, 'Excellent location near all attractions. Would stay again', '2024-10-11 09:40:00'),
+(17, 5, 'Hidden gem! Much better than hotels in the area at this price', '2024-11-25 15:20:00'),
+(19, 2, 'Heating system was broken during winter stay. Unacceptable', '2025-02-09 17:10:00'),
+(20, 4, 'Very modern and clean. Host provided excellent local tips', '2025-03-26 10:25:00'),
+(5, 4, 'Second stay was just as good as the first! Consistent quality', '2024-11-30 11:00:00'),
+(9, 5, 'Came back with family this time - still perfect!', '2024-12-15 14:00:00'),
+(12, 5, 'Third visit - this is becoming my regular spot!', '2025-01-10 09:15:00'),
+(2, 5, 'Even better than our first stay. This host is amazing!', '2023-07-10 16:45:00'),
+(8, 5, 'Brought friends this time and they loved it too!', '2024-02-25 12:30:00');
+
+-- Test: Show reviewer email, listing title, and rating
+SELECT r.review_id, u.email AS guest_email, l.title AS listing_title, r.rating, r.comment, r.created_at
+FROM review r
+JOIN booking b ON r.booking_id = b.booking_id
+JOIN user u ON b.user_id = u.user_id
+JOIN listing l ON b.listing_id = l.listing_id;
+
+-- create table wishlist --
+CREATE TABLE wishlist (
+  wishlist_id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT,
+  listing_id INT,
+  FOREIGN KEY (user_id) REFERENCES user(user_id),
+  FOREIGN KEY (listing_id) REFERENCES listing(listing_id)
+);
+
+-- insert into wishlist --
+INSERT INTO wishlist (user_id, listing_id) VALUES
+(1, 3),
+(1, 5),
+(2, 1),
+(2, 4),
+(3, 2),
+(3, 5),
+(4, 1),
+(4, 3),
+(5, 2),
+(5, 4),
+(6, 1),
+(6, 3),
+(7, 2),
+(7, 5),
+(8, 1),
+(8, 4),
+(9, 3),
+(9, 5),
+(10, 2),
+(10, 4);
+
+-- Test: Show who saved what
+SELECT w.wishlist_id, u.email AS user_email, l.title AS listing_title
+FROM wishlist w
+JOIN user u ON w.user_id = u.user_id
+JOIN listing l ON w.listing_id = l.listing_id;
+
+-- create table messages --
+CREATE TABLE message (
+  message_id INT AUTO_INCREMENT PRIMARY KEY,
+  sender_id INT,
+  receiver_id INT,
+  content TEXT,
+  sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (sender_id) REFERENCES user(user_id),
+  FOREIGN KEY (receiver_id) REFERENCES user(user_id)
+);
+
+-- insert into message --
+INSERT INTO message (sender_id, receiver_id, content, sent_at) VALUES
+-- Host-Guest Conversations
+(3, 5, 'Hi! Just wanted to confirm your check-in time for tomorrow.', '2023-06-14 09:15:00'),
+(5, 3, 'We plan to arrive around 3 PM if that works for you?', '2023-06-14 09:22:00'),
+(3, 5, '3 PM is perfect! The key will be in the lockbox.', '2023-06-14 09:25:00'),
+(7, 2, 'Is the parking space included with our reservation?', '2023-06-28 14:30:00'),
+(2, 7, 'Yes, one designated spot is included per booking.', '2023-06-28 14:45:00'),
+-- Guest-Host Questions
+(1, 4, 'Does your place have a coffee maker?', '2023-08-10 08:10:00'),
+(4, 1, 'Yes, we have a Nespresso machine with pods provided.', '2023-08-10 08:30:00'),
+-- Multiple Messages Between Users
+(9, 1, 'Hi! Wondering if you could accommodate an early check-in?', '2023-09-01 10:05:00'),
+(1, 9, 'We can do 1 PM check-in if the cleaners finish early.', '2023-09-01 11:20:00'),
+(9, 1, 'That would be amazing, thank you!', '2023-09-01 11:25:00'),
+-- General Inquiries
+(6, 3, 'Is your place pet-friendly? We have a small dog.', '2024-03-15 16:40:00'),
+(3, 6, 'Sorry, we don\'t allow pets due to allergies.', '2024-03-15 17:15:00'),
+-- Post-Stay Messages
+(4, 3, 'Left a review - we loved our stay!', '2023-10-26 12:00:00'),
+(3, 4, 'So glad to hear that! You\'re welcome back anytime.', '2023-10-26 12:30:00'),
+-- Booking Follow-ups
+(10, 4, 'Just checking if we left a charger there?', '2024-02-19 09:00:00'),
+(4, 10, 'Yes! We found it and can mail it to you.', '2024-02-19 10:15:00'),
+-- Multiple Messages
+(2, 1, 'Is the neighborhood quiet at night?', '2024-10-02 20:30:00'),
+(1, 2, 'Yes, it\'s a residential area so very quiet after 10pm.', '2024-10-02 21:00:00'),
+(2, 1, 'Perfect, thank you!', '2024-10-02 21:05:00'),
+-- Last Minute Question
+(8, 3, 'Is there a hair dryer in the unit?', '2025-03-24 22:15:00');
+
+-- Test: Show messages with sender and receiver info
+SELECT 
+  m.message_id,
+  sender.email AS sender_email,
+  receiver.email AS receiver_email,
+  m.content,
+  m.sent_at
+FROM message m
+JOIN user sender ON m.sender_id = sender.user_id
+JOIN user receiver ON m.receiver_id = receiver.user_id;
+
+-- create table offer --
+CREATE TABLE offer (
+  offer_id INT AUTO_INCREMENT PRIMARY KEY,
+  listing_id INT,
+  discount_percent DECIMAL(5,2),
+  start_date DATE,
+  end_date DATE,
+  FOREIGN KEY (listing_id) REFERENCES listing(listing_id)
+);
+
+-- insert into offer --
+INSERT INTO offer (listing_id, discount_percent, start_date, end_date)
+VALUES
+(1, 10.00, '2023-11-01', '2023-11-30'),
+(2, 15.50, '2023-12-15', '2024-01-15'),
+(3, 20.00, '2024-02-01', '2024-02-29'),
+(4, 5.00, '2024-03-10', '2024-03-20'),
+(5, 25.00, '2024-04-05', '2024-05-05'),
+(1, 12.00, '2024-06-01', '2024-06-30'),
+(2, 8.00, '2024-07-15', '2024-08-15'),
+(3, 30.00, '2024-09-01', '2024-09-30'),
+(4, 18.00, '2024-10-10', '2024-11-10'),
+(5, 7.50, '2024-12-01', '2024-12-31'),
+(1, 22.00, '2025-01-15', '2025-02-15'),
+(2, 10.00, '2025-03-01', '2025-03-31'),
+(3, 5.50, '2025-04-10', '2025-05-10'),
+(4, 15.00, '2025-06-01', '2025-06-30'),
+(5, 12.50, '2025-07-15', '2025-08-15'),
+(1, 9.00, '2025-09-01', '2025-09-30'),
+(2, 17.00, '2025-10-10', '2025-11-10'),
+(3, 6.00, '2025-12-01', '2025-12-31'),
+(4, 21.00, '2026-01-15', '2026-02-15'),
+(5, 14.00, '2026-03-01', '2026-03-31');
+
+-- Test: List current active offers with the listing titles
+SELECT o.offer_id, l.title AS listing_title, o.discount_percent, o.start_date, o.end_date
+FROM offer o
+JOIN listing l ON o.listing_id = l.listing_id
+WHERE CURRENT_DATE BETWEEN o.start_date AND o.end_date;
+
+-- create table amenity --
+CREATE TABLE amenity (
+  amenity_id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL
+);
+
+-- Insert into amenity --
+INSERT INTO amenity (name) VALUES
+('Free Wi-Fi'),
+('Swimming Pool'),
+('Air Conditioning'),
+('Heating'),
+('Kitchen'),
+('Washer'),
+('Dryer'),
+('Parking'),
+('Hot Tub'),
+('Gym'),
+('TV'),
+('Cable TV'),
+('Netflix/Streaming'),
+('Workspace'),
+('Fireplace'),
+('BBQ Grill'),
+('Balcony/Patio'),
+('Garden/Backyard'),
+('Pet Friendly'),
+('Breakfast Included');
+
+-- test --
+SELECT * FROM amenity;
+
+
+-- create table listing_amenity --
+CREATE TABLE listing_amenity (
+  listing_id INT,
+  amenity_id INT,
+  PRIMARY KEY (listing_id, amenity_id),
+  FOREIGN KEY (listing_id) REFERENCES listing(listing_id),
+  FOREIGN KEY (amenity_id) REFERENCES amenity(amenity_id)
+);
+
+-- insert into listing_amenity --
+INSERT INTO listing_amenity (listing_id, amenity_id) VALUES
+-- Listing 1: 3 amenities
+(1, 1),  -- Free Wi-Fi
+(1, 3),  -- Air Conditioning
+(1, 5),  -- Kitchen
+-- Listing 2: 2 amenities
+(2, 2),  -- Swimming Pool
+(2, 17), -- Balcony/Patio
+-- Listing 3: 3 amenities
+(3, 1),  -- Free Wi-Fi
+(3, 10), -- Gym
+(3, 12), -- Cable TV
+-- Listing 4: 2 amenities
+(4, 4),  -- Heating
+(4, 15), -- Fireplace
+-- Listing 5: 3 amenities
+(5, 1),  -- Free Wi-Fi
+(5, 2),  -- Swimming Pool
+(5, 9),  -- Hot Tub
+-- Listing 6: 2 amenities
+(6, 1),  -- Free Wi-Fi
+(6, 20), -- Breakfast Included
+-- Listing 7: 1 amenity
+(7, 3),  -- Air Conditioning
+-- Listing 8: 2 amenities
+(8, 1),  -- Free Wi-Fi
+(8, 11), -- TV
+-- Listing 9: 1 amenity
+(9, 18), -- Garden/Backyard
+-- Listing 10: 1 amenity
+(10, 19); -- Pet Friendly
+
+-- Test: Show all listing titles and their associated amenities --
+SELECT 
+  l.title AS listing_title, 
+  a.name AS amenity 
+FROM listing_amenity la
+JOIN listing l ON la.listing_id = l.listing_id
+JOIN amenity a ON la.amenity_id = a.amenity_id;
+
+-- create location table --
+CREATE TABLE location (
+  location_id INT AUTO_INCREMENT PRIMARY KEY,
+  listing_id INT,
+  country VARCHAR(100),
+  city VARCHAR(100),
+  address TEXT,
+  FOREIGN KEY (listing_id) REFERENCES listing(listing_id)
+);
+
+-- insert into location --
+INSERT INTO location (listing_id, country, city, address) VALUES
+(1, 'Italy', 'Rome', '123 Via del Corso, near Piazza Navona'),
+(2, 'Greece', 'Mykonos', '45 Beach Road, Paradise Beach'),
+(3, 'USA', 'New York', '200 5th Avenue, Manhattan'),
+(4, 'Canada', 'Whistler', 'Mountain View Cabin, Blackcomb Base'),
+(5, 'Spain', 'Marbella', 'Golden Mile, Villa Rosa'),
+(6, 'Thailand', 'Phuket', '88 Resort Lane, Patong Beach'),
+(7, 'USA', 'Colorado', '123 Alpine Street, Aspen'),
+(8, 'Mexico', 'Cancún', 'Hotel Zone, Room 302'),
+(9, 'Portugal', 'Algarve', 'Cliffside Suite, Lagos'),
+(10, 'Switzerland', 'Zermatt', 'Matterhorn View Chalet'),
+(11, 'USA', 'Chicago', 'Penthouse 500, Lakeshore Drive'),
+(12, 'France', 'Paris', '7 Rue de Rivoli'),
+(13, 'Japan', 'Tokyo', 'Shinjuku Skyscraper, Apt 2104'),
+(14, 'Australia', 'Sydney', '1 Bondi Beachfront'),
+(15, 'Brazil', 'Rio de Janeiro', 'Copacabana Apartment, Block 3'),
+(16, 'Costa Rica', 'Manuel Antonio', 'Jungle Eco-Lodge #5'),
+(17, 'South Africa', 'Cape Town', 'Table Mountain View Villa'),
+(18, 'Morocco', 'Marrakech', 'Riad Jasmine, Medina'),
+(19, 'Vietnam', 'Hanoi', 'Old Quarter, Hoan Kiem District'),
+(20, 'New Zealand', 'Queenstown', 'Lake Wakatipu Waterfront');
+
+-- Test: Show listings with their city and country --
+SELECT 
+  l.title AS listing_title,
+  loc.city,
+  loc.country
+FROM location loc
+JOIN listing l ON loc.listing_id = l.listing_id;
+
+-- create photo table --
+CREATE TABLE photo (
+  photo_id INT AUTO_INCREMENT PRIMARY KEY,
+  listing_id INT,
+  image_url VARCHAR(255),
+  caption VARCHAR(255),
+  FOREIGN KEY (listing_id) REFERENCES listing(listing_id)
+);
+
+-- insert into photo table --
+INSERT INTO photo (listing_id, image_url, caption)VALUES
+-- Rome Apartment (listing_id=1)
+(1, 'https://example.com/rome1.jpg', 'Sunny living room with city view'),
+(1, 'https://example.com/rome2.jpg', 'Modern kitchenette'),
+-- Mykonos Bungalow (listing_id=2)
+(2, 'https://example.com/mykonos1.jpg', 'Beachfront at sunset'),
+(2, 'https://example.com/mykonos2.jpg', 'Private terrace'),
+-- NYC Loft (listing_id=3)
+(3, 'https://example.com/nyc1.jpg', 'Skyline view from bed'),
+(3, 'https://example.com/nyc2.jpg', 'Industrial-style bathroom'),
+-- Whistler Cabin (listing_id=4)
+(4, 'https://example.com/whistler1.jpg', 'Snow-covered porch'),
+(4, 'https://example.com/whistler2.jpg', 'Cozy fireplace'),
+-- Marbella Villa (listing_id=5)
+(5, 'https://example.com/marbella1.jpg', 'Infinity pool at dusk'),
+(5, 'https://example.com/marbella2.jpg', 'Master bedroom suite'),
+-- Phuket Resort (listing_id=6)
+(6, 'https://example.com/phuket1.jpg', 'Lush tropical gardens'),
+(6, 'https://example.com/phuket2.jpg', 'Oceanview restaurant'),
+-- Aspen Cabin (listing_id=7)
+(7, 'https://example.com/aspen1.jpg', 'Mountain-facing deck'),
+-- Cancún Hotel (listing_id=8)
+(8, 'https://example.com/cancun1.jpg', 'Rooftop jacuzzi'),
+-- Algarve Suite (listing_id=9)
+(9, 'https://example.com/algarve1.jpg', 'Cliffside infinity pool'),
+-- Zermatt Chalet (listing_id=10)
+(10, 'https://example.com/zermatt1.jpg', 'Matterhorn view from bed');
+
+
+-- Test: Show photo captions and image URLs for each listing --
+SELECT 
+  l.title AS listing_title,
+  p.image_url,
+  p.caption
+FROM photo p
+JOIN listing l ON p.listing_id = l.listing_id;
+
+-- create availability table --
+CREATE TABLE availability (
+  availability_id INT AUTO_INCREMENT PRIMARY KEY,
+  listing_id INT,
+  date DATE,
+  is_available BOOLEAN,
+  FOREIGN KEY (listing_id) REFERENCES listing(listing_id)
+);
+
+-- insert into availability --
+INSERT INTO availability (listing_id, date, is_available)VALUES
+(1, '2023-11-01', TRUE),
+(1, '2023-11-02', TRUE),
+(1, '2023-11-03', FALSE),
+(1, '2023-11-04', FALSE),
+(1, '2023-11-05', TRUE),
+(2, '2023-11-01', FALSE),
+(2, '2024-06-15', TRUE),
+(2, '2024-06-16', TRUE),
+(2, '2024-06-17', FALSE),
+(3, '2023-11-01', TRUE),
+(3, '2023-11-02', TRUE),
+(3, '2023-11-03', FALSE),
+(3, '2023-11-04', FALSE),
+(4, '2023-12-25', FALSE),
+(4, '2024-01-15', TRUE),
+(4, '2024-02-01', TRUE),
+(5, '2024-07-01', TRUE),
+(5, '2024-07-02', TRUE),
+(5, '2024-07-03', FALSE),
+(5, '2024-07-04', FALSE);
+
+-- Test: View listings that are available on a specific date --
+SELECT 
+  l.title AS listing_title,
+  a.date
+FROM availability a
+JOIN listing l ON a.listing_id = l.listing_id
+WHERE a.is_available = TRUE
+  AND a.date = '2024-07-02';
+  
+  -- create payment_info table --
+  CREATE TABLE payment_info (
+  payout_id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT,
+  account_number VARCHAR(100),
+  payment_method VARCHAR(50),
+  FOREIGN KEY (user_id) REFERENCES user(user_id)
+);
+
+-- insert into payment_info --
+INSERT INTO payment_info (user_id, account_number, payment_method) VALUES
+(3, 'US9876543210', 'Bank Transfer'),
+(4, 'GB1234567890', 'Bank Transfer'),
+(7, 'EU5678901234', 'Bank Transfer'),
+(10, 'AU4321098765', 'Bank Transfer'),
+(13, 'CA6789012345', 'Bank Transfer'),
+(14, 'john.doe@example.com', 'PayPal'),
+(16, 'jane.smith@example.com', 'PayPal'),
+(3, 'traveler123@example.com', 'PayPal'),
+(4, 'host456@example.com', 'PayPal'),
+(7, 'premium_user@example.com', 'PayPal'),
+(10, '4111-1111-1111-1111', 'VISA'),
+(13, '5500-0000-0000-0004', 'Mastercard'),
+(14, '3400-000000-00009', 'American Express'),
+(16, '6011-0000-0000-0007', 'Discover'),
+(3, '2222-4000-0000-0005', 'Mastercard'),
+(4, 'user_wallet_789', 'Apple Pay'),
+(7, 'user_wallet_012', 'Google Pay'),
+(10, 'user_wallet_345', 'Alipay'),
+(13, 'user_wallet_678', 'WeChat Pay'),
+(14, 'user_wallet_901', 'Venmo');
+
+-- Test: Show payment methods used by hosts
+SELECT 
+  u.email,
+  p.account_number,
+  p.payment_method
+FROM payment_info p
+JOIN user u ON p.user_id = u.user_id;
+
+-- create notification table --
+CREATE TABLE notification (
+  notification_id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT,
+  message VARCHAR(255),
+  is_read BOOLEAN DEFAULT FALSE,
+  FOREIGN KEY (user_id) REFERENCES user(user_id)
+);
+
+-- insert into notification --
+INSERT INTO notification (user_id, message, is_read) VALUES
+(3, 'Your booking #1001 for Cozy Apartment in Rome is confirmed', TRUE),
+(3, 'New message from your host about your upcoming stay', FALSE),
+(3, 'Your listing "Cantos Motel" received a new 5-star review!', TRUE),
+(3, 'Payment received: $85.00 for booking #1002', TRUE),
+(3, 'Reminder: Check-in tomorrow at Cozy Apartment', FALSE),
+(4, 'Your Beachside Bungalow was booked for June 15-20, 2024', TRUE),
+(4, 'Guest inquiry: Available for July 4th weekend?', FALSE),
+(4, 'Your payout of $1,200 was processed', TRUE),
+(4, 'New feature: Try our mobile app for managing listings', FALSE),
+(7, 'Security alert: New login detected from New York', TRUE),
+(7, 'Special offer: Get 20% more bookings with Premium', FALSE),
+(7, 'Your Modern Loft was featured in our newsletter', TRUE),
+(7, 'Guest review: "Amazing skyline views!"', FALSE),
+(10, 'Your Rustic Cabin was saved by 12 travelers', TRUE),
+(10, 'Price suggestion: Increase your nightly rate by 15%', FALSE),
+(10, 'New policy update for mountain properties', TRUE),
+(13, 'Congratulations! Your Luxury Villa is now trending', FALSE),
+(13, 'Urgent: Please verify your payment details', TRUE),
+(14, 'New booking request for Morito Resort', FALSE),
+(14, 'Your listing photos were viewed 150 times today', TRUE);
+
+-- Test: Retrieve unread notifications for a specific user
+SELECT 
+  notification_id,
+  user_id,
+  message,
+  is_read
+FROM notification
+WHERE user_id = 3 AND is_read = FALSE;
+
+-- create applied_offer table --
+CREATE TABLE applied_offer (
+  applied_offer_id INT AUTO_INCREMENT PRIMARY KEY,
+  booking_id INT,
+  offer_id INT,
+  final_discount DECIMAL(10,2),
+  FOREIGN KEY (booking_id) REFERENCES booking(booking_id),
+  FOREIGN KEY (offer_id) REFERENCES offer(offer_id)
+);
+
+-- insert into applied_offer --
+INSERT INTO applied_offer (booking_id, offer_id, final_discount) VALUES
+(1, 1, 10.00),
+(2, 2, 15.50),
+(3, 3, 20.00),
+(4, 4, 5.00),
+(5, 5, 25.00),
+(6, 1, 12.00),
+(6, 2, 8.00),
+(7, 3, 30.00),
+(7, 6, 7.50),
+(8, 1, 22.00),
+(8, 11, 10.00),
+(9, 3, 5.50),
+(9, 17, 15.00),
+(10, 4, 12.50),
+(10, 15, 9.00),
+(11, 1, 17.00),
+(12, 5, 6.00),
+(13, 1, 21.00),
+(14, 2, 14.00),
+(15, 3, 14.00);
+
+-- Test: Show all bookings with their applied offers and discount values
+SELECT 
+  ao.applied_offer_id,
+  b.booking_id,
+  o.offer_id,
+  ao.final_discount
+FROM applied_offer ao
+JOIN booking b ON ao.booking_id = b.booking_id
+JOIN offer o ON ao.offer_id = o.offer_id;
+
+-- create table report --
+CREATE TABLE report (
+  report_id INT AUTO_INCREMENT PRIMARY KEY,
+  reporter_id INT,
+  target_user_id INT,
+  reason VARCHAR(255),
+  resolved_by_admin_id INT,
+  FOREIGN KEY (reporter_id) REFERENCES user(user_id),
+  FOREIGN KEY (target_user_id) REFERENCES user(user_id),
+  FOREIGN KEY (resolved_by_admin_id) REFERENCES user(user_id)
+);
+
+-- insert into report --
+INSERT INTO report (reporter_id, target_user_id, reason, resolved_by_admin_id) VALUES
+(3, 5, 'Inappropriate behavior', 1),
+(4, 7, 'Spam messages', 1),
+(5, 3, 'False listing information', 2),
+(7, 10, 'Payment issues', 2),
+(10, 4, 'Property not as described', NULL),
+(13, 14, 'Host was rude', NULL),
+(14, 16, 'Cancelled last minute', 3),
+(16, 13, 'Suspicious activity', NULL),
+(3, 7, 'Late check-in', NULL),
+(4, 5, 'Cleanliness issues', 3),
+(5, 10, 'Noise complaints', NULL),
+(7, 3, 'Safety concerns', 2),
+(10, 14, 'Overcharging', NULL),
+(13, 4, 'Damaged property', 1),
+(14, 5, 'Wrong amenities', NULL),
+(16, 7, 'Booking system abuse', 3),
+(3, 13, 'Privacy violation', NULL),
+(4, 16, 'Fake reviews', 2),
+(5, 14, 'Illegal activity', NULL),
+(7, 13, 'Account hacking attempt', 1);
+
+-- Test: Show reports with reporter and target user emails
+SELECT 
+  r.report_id,
+  reporter.email AS reporter_email,
+  target.email AS target_email,
+  r.reason
+FROM report r
+JOIN user reporter ON r.reporter_id = reporter.user_id
+JOIN user target ON r.target_user_id = target.user_id
+LIMIT 5;
+
+-- create table admin --
+CREATE table admin(
+admin_id INT AUTO_INCREMENT PRIMARY KEY,
+user_id INT,
+admin_level VARCHAR(50),
+FOREIGN KEY (user_id) REFERENCES user(user_id)
+);
+
+INSERT INTO admin (user_id, admin_level) VALUES
+(5, 'super_admin'),    
+(8, 'senior_admin'),  
+(18, 'junior_admin');  
+
+-- Test: Show admin emails and levels
+SELECT
+a.admin_id,
+u.email as admin_emails,
+a.admin_level as admin_levels
+from admin a
+JOIN user u ON a.user_id = u.user_id;
+
+
+select * from admin;
+DROP TABLE IF EXISTS payout_info;
+
+
+
+TRUNCATE TABLE availability;
+
+ALTER TABLE listing
+DROP COLUMN created_at;
+
+ALTER TABLE listing
+DROP COLUMN location;
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS listing;
+SET FOREIGN_KEY_CHECKS = 1;
